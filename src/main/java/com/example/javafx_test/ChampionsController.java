@@ -2,11 +2,14 @@ package com.example.javafx_test;
 
 import javafx.collections.ObservableList;
 import javafx.collections.FXCollections;
+import javafx.collections.transformation.FilteredList;
+import javafx.collections.transformation.SortedList;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.*;
 import javafx.scene.layout.*;
 import java.sql.*;
+import java.util.List;
 import java.util.Optional;
 
 public class ChampionsController{
@@ -17,12 +20,23 @@ public class ChampionsController{
         connectDatabase();
         getChampions();
         setChampionTable();
-        championClass.getItems().addAll("Fighter", "Tank", "Mage", "Support", "Assasin", "Marksman");
+        championClass.getItems().addAll(championClasses);
+        classFilter.getItems().add("All");
+        classFilter.getItems().addAll(championClasses);
     }
 
     @FXML
     private VBox championsMain;
-    ObservableList<Champion> champions = FXCollections.observableArrayList();
+
+    private ObservableList<Champion> champions = FXCollections.observableArrayList();
+    private FilteredList<Champion> filteredChampions;
+
+    private static final List<String> championClasses = List.of(
+            "Fighter", "Tank", "Mage", "Support", "Assassin", "Marksman"
+    );
+
+    @FXML
+    private ComboBox <String> classFilter;
 
     @FXML
     private TextField championName;
@@ -93,13 +107,26 @@ public class ChampionsController{
     private TableColumn<Champion, Boolean> Active;
 
     @FXML
+    private Champion editing;
+
+    @FXML
     public void getChampions(){
         String query = "SELECT champion_code, champion_name, title, class" +
                 ", resource_type, base_HP, attack_range, release_date, active " +
                 "FROM Champion";
 
+        boolean filtered = classFilter.getValue() != null && !classFilter.getValue().equals("All");
+
+        if(filtered){
+            query += " WHERE class = ?";
+        }
+
         try {
             PreparedStatement ps = conn.prepareStatement (query);
+
+            if(filtered){
+                ps.setString(1, classFilter.getValue());
+            }
             ResultSet rs = ps.executeQuery();
 
             while(rs.next()){
@@ -148,22 +175,79 @@ public class ChampionsController{
 
     @FXML
     public void saveChampion(){
-        String query = "INSERT INTO Champion (champion_name, title, class" +
-                ",resource_type, base_HP, attack_range, release_date, active)" +
-                "VALUES (?,?,?,?,?,?,?,?)";
+        String name = championName.getText().trim();
+        String title = championTitle.getText().trim();
+        String champClass = championClass.getValue();
+        String resource = championResource.getText().trim();
+        String releaseDate = championRelease.getText().trim();
+        int hp;
+        int range;
+        boolean active = championActive.isSelected();
+
+        if (name.isEmpty()){
+            showError("Please input champion name");
+            return;
+        }
+        if (title.isEmpty()){
+            showError("Please input champion title");
+            return;
+        }
+        if (champClass.isEmpty()){
+            showError("Please input champion class");
+            return;
+        }
+        if (resource.isEmpty()){
+            showError("Please input champion resource");
+            return;
+        }
+
+        try{
+            hp = Integer.parseInt(championHP.getText().trim());
+            range = Integer.parseInt(championRange.getText().trim());
+            java.sql.Date.valueOf(releaseDate);
+        } catch (IllegalArgumentException e){
+            showError("Database Error: " + e.getMessage());
+            return;
+        }
+
         try {
-            PreparedStatement ps = conn.prepareStatement(query);
-            ps.setString(1, championName.getText());
-            ps.setString(2, championTitle.getText());
-            ps.setString(3, championClass.getValue());
-            ps.setString(4, championResource.getText());
-            ps.setInt(5, Integer.parseInt(championHP.getText()));
-            ps.setInt(6, Integer.parseInt(championRange.getText()));
-            ps.setDate(7, java.sql.Date.valueOf(championRelease.getText()));
-            ps.setBoolean(8, championActive.isSelected());
-            int rowsInserted = ps.executeUpdate();
-        } catch(SQLException e) {
-            System.out.println("Database Error: " + e.getMessage());
+            if (editing == null) {
+                String query = "INSERT INTO Champion (champion_name, title, class" +
+                        ",resource_type, base_HP, attack_range, release_date, active)" +
+                        "VALUES (?,?,?,?,?,?,?,?)";
+
+                PreparedStatement ps = conn.prepareStatement(query);
+                ps.setString(1, name);
+                ps.setString(2, title);
+                ps.setString(3, champClass);
+                ps.setString(4, resource);
+                ps.setInt(5, hp);
+                ps.setInt(6, range);
+                ps.setDate(7, java.sql.Date.valueOf(releaseDate));
+                ps.setBoolean(8, active);
+                ps.executeUpdate();
+            } else {
+                String query = "UPDATE Champion SET champion_name = ?, title = ?, class = ?, resource_type = ?" +
+                        ", base_HP = ?, attack_range = ?, release_date = ?, active = ? " +
+                        "WHERE champion_code = ?";
+
+                PreparedStatement ps = conn.prepareStatement(query);
+                ps.setString(1, name);
+                ps.setString(2, title);
+                ps.setString(3, champClass);
+                ps.setString(4, resource);
+                ps.setInt(5, hp);
+                ps.setInt(6, range);
+                ps.setDate(7, java.sql.Date.valueOf(releaseDate));
+                ps.setBoolean(8, active);
+                ps.setInt(9, editing.getCode());
+                ps.executeUpdate();
+
+                editing = null;
+            }
+        } catch (SQLException e) {
+            showError("Database Error: " + e.getMessage());
+            return;
         }
 
         refreshChampionTable();
@@ -220,5 +304,29 @@ public class ChampionsController{
         alert.showAndWait();
     }
 
-}
+    @FXML
+    public void updateChampion(){
+        Champion champion = championTable.getSelectionModel().getSelectedItem();
 
+        if (champion == null) {
+            showError("Select a row in the table first.");
+            return;
+        }
+
+        editing = champion;
+
+        championName.setText(champion.getName());
+        championTitle.setText(champion.getTitle());
+        championResource.setText(champion.getResource());
+        championHP.setText(String.valueOf(champion.getHp()));
+        championRange.setText(String.valueOf(champion.getRange()));
+        championRelease.setText(champion.getReleaseDate());
+        championClass.setValue(champion.getChampClass());
+        championActive.setSelected(champion.isActive());
+
+        addChampions();
+    }
+
+    @FXML
+    public void filterClass(){getChampions(); refreshChampionTable();}
+}

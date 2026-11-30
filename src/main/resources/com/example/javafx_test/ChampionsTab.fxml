@@ -35,7 +35,7 @@
             </Label>
             <HBox prefHeight="80.0" prefWidth="462.0">
                <children>
-                  <ComboBox maxWidth="1.7976931348623157E308" prefHeight="60.0" prefWidth="200.0" promptText="Filter By Class">
+                  <ComboBox fx:id="classFilter" maxWidth="1.7976931348623157E308" onAction="#filterClass" prefHeight="60.0" prefWidth="200.0" promptText="Filter By Class">
                      <HBox.margin>
                         <Insets right="5.0" />
                      </HBox.margin>
@@ -48,7 +48,7 @@
                         <Font size="18.0" />
                      </font>
                   </Button>
-                  <Button mnemonicParsing="false" prefHeight="50.0" prefWidth="150.0" text="Update">
+                  <Button mnemonicParsing="false" onAction="#updateChampion" prefHeight="50.0" prefWidth="150.0" text="Update">
                      <font>
                         <Font size="18.0" />
                      </font>
