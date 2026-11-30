@@ -6,9 +6,10 @@ import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.*;
-import javafx.scene.control.Alert;
 
 import java.sql.*;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -89,6 +90,9 @@ public class ChampionStatsController {
     /** The record being edited, or null while adding a new one. */
     private ChampionStats editing;
 
+    /** False while initialize() is still filling the filter box, so the filter handler is ignored. */
+    private boolean ready = false;
+
     /** A champion shown by name in the drop-down but identified by its code. */
     private static class ChampOption {
         final int code;
@@ -110,6 +114,7 @@ public class ChampionStatsController {
         connectDatabase();
         setStatsTable();
         setLaneBoxes();
+        ready = true;
         getStats();
     }
 
@@ -118,10 +123,10 @@ public class ChampionStatsController {
         // Use the same connection details as the other tabs.
         String url = "jdbc:mysql://localhost:3306/leaguechampreport";
         String user = "root";
-        String password = "NissanSkylineR34";
+        String password = "root";
 
         try {
-            if (conn != null && !conn.isClosed()) {
+            if (conn != null && conn.isValid(2)) {
                 return;
             }
             conn = DriverManager.getConnection(url, user, password);
@@ -139,6 +144,8 @@ public class ChampionStatsController {
         colWins.setCellValueFactory(new PropertyValueFactory<>("wins"));
         colBans.setCellValueFactory(new PropertyValueFactory<>("bans"));
         colWinRate.setCellValueFactory(new PropertyValueFactory<>("winRate"));
+        // the cells hold text like "52.3%", so sort by the number inside, not alphabetically
+        colWinRate.setComparator((a, b) -> Double.compare(rateValue(a), rateValue(b)));
 
         statsTable.setItems(stats);
     }
@@ -154,11 +161,12 @@ public class ChampionStatsController {
     // ---- list all / view with filter ----
     @FXML
     public void getStats() {
-        stats.clear();
         if (conn == null) {
+            stats.clear();
             recordCount.setText("Not connected to the database");
             return;
         }
+        List<ChampionStats> loaded = new ArrayList<>();
 
         String query = "SELECT s.stat_code, s.champion_code, c.champion_name, s.patch_number, s.lane, "
                 + "s.games_played, s.wins, s.bans "
@@ -166,8 +174,9 @@ public class ChampionStatsController {
                 + "JOIN Champion c ON c.champion_code = s.champion_code "
                 + "JOIN Patch p ON p.patch_number = s.patch_number ";
 
+        // filter is on only when a real lane is picked (not empty, not "All Lanes")
         String lane = laneFilter.getValue();
-        boolean filtered = lane != null && !lane.equals(ALL_LANES);
+        boolean filtered = lane != null && !lane.isBlank() && !lane.trim().equalsIgnoreCase(ALL_LANES);
         if (filtered) {
             query += "WHERE s.lane = ? ";
         }
@@ -175,11 +184,11 @@ public class ChampionStatsController {
 
         try (PreparedStatement ps = conn.prepareStatement(query)) {
             if (filtered) {
-                ps.setString(1, lane);
+                ps.setString(1, lane.trim());
             }
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
-                    stats.add(new ChampionStats(rs.getInt("stat_code"), rs.getInt("champion_code"),
+                    loaded.add(new ChampionStats(rs.getInt("stat_code"), rs.getInt("champion_code"),
                             rs.getString("champion_name"), rs.getString("patch_number"),
                             rs.getString("lane"), rs.getInt("games_played"),
                             rs.getInt("wins"), rs.getInt("bans")));
@@ -187,12 +196,19 @@ public class ChampionStatsController {
             }
         } catch (SQLException e) {
             showError("Database Error: " + e.getMessage());
+            return; // keep the table as it was instead of emptying it
         }
+        stats.setAll(loaded);
+        statsTable.sort();    // re-apply a column sort the user may have clicked
+        statsTable.refresh(); // force the rows to redraw with the new data
         recordCount.setText(stats.size() + " Records");
     }
 
     @FXML
     public void filterStats() {
+        if (!ready) {
+            return; // still setting up; initialize() does the first load
+        }
         getStats();
     }
 
@@ -331,8 +347,9 @@ public class ChampionStatsController {
             return;
         }
 
-        getStats();
+        // show the table first, then reload it: a table that is hidden while it changes can keep stale rows
         returnMainView();
+        refreshAfterSave(lane);
     }
 
     // ---- delete ----
@@ -369,6 +386,7 @@ public class ChampionStatsController {
     public void returnMainView() {
         statsFormView.setVisible(false);
         statsMain.setVisible(true);
+        statsTable.refresh();
     }
 
     private void showForm() {
@@ -404,6 +422,29 @@ public class ChampionStatsController {
             }
         } catch (SQLException e) {
             showError("Database Error: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Reloads the table after Add/Update. If a lane filter is on and the saved row belongs to a
+     * different lane, the filter is reset to "All Lanes", otherwise the new row would be hidden.
+     */
+    private void refreshAfterSave(String savedLane) {
+        String current = laneFilter.getValue();
+        if (current != null && !current.equals(ALL_LANES) && !current.equals(savedLane)) {
+            ready = false; // setValue fires the filter handler; skip it, we reload once below
+            laneFilter.setValue(ALL_LANES);
+            ready = true;
+        }
+        getStats();
+    }
+
+    /** "52.3%" -> 52.3. A row with no games ("-") sorts below everything else. */
+    private double rateValue(String text) {
+        try {
+            return Double.parseDouble(text.replace("%", "").trim());
+        } catch (NumberFormatException | NullPointerException e) {
+            return -1;
         }
     }
 
