@@ -2,8 +2,6 @@ package com.example.javafx_test;
 
 import javafx.collections.ObservableList;
 import javafx.collections.FXCollections;
-import javafx.collections.transformation.FilteredList;
-import javafx.collections.transformation.SortedList;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.*;
@@ -12,7 +10,7 @@ import java.sql.*;
 import java.util.List;
 import java.util.Optional;
 
-public class ChampionsController{
+public class  ChampionsController{
     static Connection conn;
 
     @FXML
@@ -20,16 +18,15 @@ public class ChampionsController{
         connectDatabase();
         getChampions();
         setChampionTable();
-        championClass.getItems().addAll(championClasses);
         classFilter.getItems().add("All");
         classFilter.getItems().addAll(championClasses);
+        championClass.getItems().addAll(championClasses);
     }
 
     @FXML
     private VBox championsMain;
 
     private ObservableList<Champion> champions = FXCollections.observableArrayList();
-    private FilteredList<Champion> filteredChampions;
 
     private static final List<String> championClasses = List.of(
             "Fighter", "Tank", "Mage", "Support", "Assassin", "Marksman"
@@ -328,5 +325,5 @@ public class ChampionsController{
     }
 
     @FXML
-    public void filterClass(){getChampions(); refreshChampionTable();}
+    public void filterClass(){ getChampions(); refreshChampionTable(); }
 }
