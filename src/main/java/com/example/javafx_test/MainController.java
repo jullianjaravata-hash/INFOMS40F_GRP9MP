@@ -15,13 +15,13 @@ import java.util.List;
 
 public class MainController {
     @FXML private BorderPane mainTab;
-    @FXML private Button btnHome, btnChampions, btnAbilities, btnItems, btnPatches, btnStats;
+    @FXML private Button btnHome, btnChampions, btnAbilities, btnItems, btnPatches, btnStats, btnReports;
 
     private List<Button> navButtons;
 
     @FXML
     public void initialize() {
-        navButtons = List.of(btnHome, btnChampions, btnAbilities, btnItems, btnPatches, btnStats);
+        navButtons = List.of(btnHome, btnChampions, btnAbilities, btnItems, btnPatches, btnStats, btnReports);
         switchToHome();
     }
 
@@ -31,8 +31,16 @@ public class MainController {
     @FXML public void switchToItems()     { loadTab("ItemsTab.fxml", btnItems); }
     @FXML public void switchToPatches()   { loadTab("PatchesTab.fxml", btnPatches); }
     @FXML public void switchToStats()     { loadTab("ChampionStatsTab.fxml", btnStats); }
+    @FXML public void switchToReports()   { loadTab("ReportsTab.fxml", btnReports); }
 
-    private void loadTab(String fxmlFile, Button activeButton) {
+    public void openReport(int tabIndex) {
+        Object controller = loadTab("ReportsTab.fxml", btnReports);
+        if (controller instanceof ReportsController reports) {
+            reports.selectReport(tabIndex);
+        }
+    }
+
+    private Object loadTab(String fxmlFile, Button activeButton) {
         for (Button btn : navButtons) {
             btn.getStyleClass().remove("nav-btn-active");
         }
@@ -43,14 +51,21 @@ public class MainController {
         URL resource = getClass().getResource(fxmlFile);
         if (resource == null) {
             showFallback("Screen not found: " + fxmlFile);
-            return;
+            return null;
         }
         try {
-            Parent view = FXMLLoader.load(resource);
+            FXMLLoader loader = new FXMLLoader(resource);
+            Parent view = loader.load();
+            Object controller = loader.getController();
+            if (controller instanceof HomeController home) {
+                home.setMainController(this);
+            }
             mainTab.setCenter(view);
+            return controller;
         } catch (IOException e) {
             e.printStackTrace();
             showFallback("Failed to load " + fxmlFile + ": " + e.getMessage());
+            return null;
         }
     }
 
