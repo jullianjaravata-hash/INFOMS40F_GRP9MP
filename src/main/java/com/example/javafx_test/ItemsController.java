@@ -6,7 +6,7 @@ import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.VBox;
-import java.util.ArrayList;
+import java.util.Optional;
 import java.util.List;
 import java.sql.*;
 
@@ -220,6 +220,36 @@ public class ItemsController {
         itemActiveToggle.setSelected(editing.isItemActive());
 
         addItem();
+    }
+
+    @FXML
+    public void deleteItem(){
+        Item item = itemTable.getSelectionModel().getSelectedItem();
+
+        if (item == null) {
+            showError("Select a row in the table first.");
+            return;
+        }
+
+        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION,
+                "Delete the ability " + item.getItemName() +
+                        " From the table?",
+                ButtonType.YES, ButtonType.NO);
+        confirm.initOwner(itemsMain.getScene().getWindow());
+        Optional<ButtonType> answer = confirm.showAndWait();
+        if (answer.isEmpty() || answer.get() != ButtonType.YES) {
+            return;
+        }
+
+        try (PreparedStatement ps = conn.prepareStatement(
+                "DELETE FROM item WHERE item_code = ?")) {
+            ps.setInt(1, item.getItemCode());
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            showError("Database Error: " + e.getMessage());
+            return;
+        }
+        refreshItemTable();
     }
 
     @FXML

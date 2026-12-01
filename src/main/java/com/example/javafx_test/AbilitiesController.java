@@ -6,6 +6,7 @@ import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.*;
 import javafx.scene.layout.*;
+import java.util.Optional;
 import java.util.ArrayList;
 import java.util.List;
 import java.sql.*;
@@ -291,6 +292,36 @@ public class AbilitiesController {
         abilityKey.setValue(editing.getKeySlot());
 
         addAbility();
+    }
+
+    @FXML
+    public void deleteAbility(){
+        Ability ability = abilityTable.getSelectionModel().getSelectedItem();
+
+        if (ability == null) {
+            showError("Select a row in the table first.");
+            return;
+        }
+
+        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION,
+                "Delete the ability " + ability.getAbilityName() +
+                        " From the table?",
+                ButtonType.YES, ButtonType.NO);
+        confirm.initOwner(abilityMain.getScene().getWindow());
+        Optional<ButtonType> answer = confirm.showAndWait();
+        if (answer.isEmpty() || answer.get() != ButtonType.YES) {
+            return;
+        }
+
+        try (PreparedStatement ps = conn.prepareStatement(
+                "DELETE FROM champion_ability WHERE ability_code = ?")) {
+            ps.setInt(1, ability.getAbilityCode());
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            showError("Database Error: " + e.getMessage());
+            return;
+        }
+        refreshAbilitiesTable();
     }
 
     private void showError(String message) {
