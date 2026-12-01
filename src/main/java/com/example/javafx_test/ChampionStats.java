@@ -1,10 +1,5 @@
 package com.example.javafx_test;
 
-/**
- * One row of Champion_Patch_Stats for the Champion Stats table.
- * Plain class with getters so PropertyValueFactory("championName") etc. work,
- * the same way Champion.java is used by the Champions tab.
- */
 public class ChampionStats {
     private final int code;
     private final int championCode;
@@ -59,7 +54,6 @@ public class ChampionStats {
         return bans;
     }
 
-    /** Win rate shown in the table, e.g. "52.3%" ("-" when no games were played). */
     public String getWinRate() {
         return gamesPlayed > 0 ? String.format("%.1f%%", 100.0 * wins / gamesPlayed) : "-";
     }
