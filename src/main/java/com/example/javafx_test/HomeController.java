@@ -9,6 +9,7 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
 import java.sql.Connection;
+import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -24,6 +25,8 @@ public class HomeController {
     @FXML private Label patchesCountLabel;
     @FXML private VBox recentChangesBox;
 
+    static Connection conn;
+
     private MainController main;
 
     public void setMainController(MainController main) {
@@ -32,8 +35,24 @@ public class HomeController {
 
     @FXML
     public void initialize() {
+        connectDatabase();
         loadCounts();
         loadRecentChanges();
+    }
+
+    private void connectDatabase() {
+        String url = "jdbc:mysql://localhost:3306/leaguechampreport";
+        String user = "root";
+        String password = "NissanSkylineR34";
+
+        try {
+            if (conn != null && !conn.isClosed()) {
+                return;
+            }
+            conn = DriverManager.getConnection(url, user, password);
+        } catch (SQLException e) {
+            System.out.println(e.getMessage());
+        }
     }
 
     private void loadCounts() {
@@ -44,7 +63,10 @@ public class HomeController {
     }
 
     private String count(String sql) {
-        try (PreparedStatement ps = Db.get().prepareStatement(sql);
+        if (conn == null) {
+            return "—";
+        }
+        try (PreparedStatement ps = conn.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
             return rs.next() ? String.valueOf(rs.getInt(1)) : "0";
         } catch (SQLException e) {
@@ -56,6 +78,12 @@ public class HomeController {
     private void loadRecentChanges() {
         recentChangesBox.getChildren().clear();
 
+        if (conn == null) {
+            recentChangesBox.getChildren().add(messageCard(
+                    "Could not load patch changes", "Check the database connection."));
+            return;
+        }
+
         String sql = "SELECT c.champion_name, pc.patch_number, pc.change_type, pc.change_description "
                    + "FROM Patch_Change pc "
                    + "JOIN Champion c ON c.champion_code = pc.champion_code "
@@ -63,7 +91,7 @@ public class HomeController {
                    + "ORDER BY p.release_date DESC, pc.change_code DESC "
                    + "LIMIT ?";
 
-        try (PreparedStatement ps = Db.get().prepareStatement(sql)) {
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, RECENT_LIMIT);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
