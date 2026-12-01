@@ -31,6 +31,7 @@
                 <Button fx:id="btnItems" maxWidth="Infinity" onAction="#switchToItems" styleClass="nav-btn" text="Items"/>
                 <Button fx:id="btnPatches" maxWidth="Infinity" onAction="#switchToPatches" styleClass="nav-btn" text="Patches"/>
                 <Button fx:id="btnStats" maxWidth="Infinity" onAction="#switchToStats" styleClass="nav-btn" text="Champion Stats"/>
+                <Button fx:id="btnReports" maxWidth="Infinity" onAction="#switchToReports" styleClass="nav-btn" text="Reports"/>
 
                 <Region VBox.vgrow="ALWAYS"/>
                 <Label styleClass="muted-note" text="CCINFOM - Group 9">
