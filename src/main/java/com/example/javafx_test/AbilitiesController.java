@@ -149,8 +149,7 @@ public class AbilitiesController {
 
     @FXML
     public void getChampionOptions(){
-        String query = "SELECT distinct c.champion_name" +
-                " FROM champion c JOIN champion_ability ca on c.champion_code = ca.champion_code";
+        String query = "SELECT champion_name FROM champion";
 
         try {
             PreparedStatement ps = conn.prepareStatement (query);
@@ -175,6 +174,7 @@ public class AbilitiesController {
 
     @FXML
     public void returnAbilityMain () {
+        editing = null;
         emptyAddAbility();
         abilityMain.setVisible(true);
         addAbilityView.setVisible(false);
@@ -202,12 +202,12 @@ public class AbilitiesController {
             return;
         }
 
-        if(champion.isEmpty()){
+        if(champion == null){
             showError("Please specify the owner champion");
             return;
         }
 
-        if(key.isEmpty()){
+        if(key == null){
             showError("Please specify the key slot");
             return;
         }

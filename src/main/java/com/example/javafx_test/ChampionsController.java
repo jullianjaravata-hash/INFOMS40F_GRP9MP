@@ -165,6 +165,7 @@ public class  ChampionsController{
 
     @FXML
     public void returnMainView(){
+        editing = null;
         emptyAddChamp();
         addChampionView.setVisible(false);
         championsMain.setVisible(true);
@@ -189,7 +190,7 @@ public class  ChampionsController{
             showError("Please input champion title");
             return;
         }
-        if (champClass.isEmpty()){
+        if (champClass == null){
             showError("Please input champion class");
             return;
         }
@@ -326,4 +327,5 @@ public class  ChampionsController{
 
     @FXML
     public void filterClass(){ getChampions(); refreshChampionTable(); }
+
 }
