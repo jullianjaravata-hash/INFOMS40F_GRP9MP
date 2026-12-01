@@ -18,7 +18,6 @@
 <StackPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
            fx:controller="com.example.javafx_test.AbilitiesController">
     <children>
-        <!-- LIST VIEW -->
         <VBox fx:id="abilityMain" spacing="16.0" styleClass="page-container">
             <children>
                 <VBox spacing="2.0">
@@ -35,9 +34,6 @@
                         <Button onAction="#updateAbility" styleClass="btn-secondary" text="Update"/>
                         <Button disable="true" styleClass="btn-danger" text="Delete">
                             <tooltip><Tooltip text="Pending deleteAbility handler in AbilitiesController"/></tooltip>
-                        </Button>
-                        <Button disable="true" styleClass="btn-secondary" text="View">
-                            <tooltip><Tooltip text="Pending backend view handler"/></tooltip>
                         </Button>
                     </children>
                 </HBox>

@@ -34,9 +34,6 @@
                         <Button onAction="#addChampions" styleClass="btn-primary" text="+ Add Champion"/>
                         <Button onAction="#updateChampion" styleClass="btn-secondary" text="Update"/>
                         <Button onAction="#deleteChampion" styleClass="btn-danger" text="Delete"/>
-                        <Button disable="true" styleClass="btn-secondary" text="View">
-                            <tooltip><Tooltip text="Pending backend view handler"/></tooltip>
-                        </Button>
                     </children>
                 </HBox>
 
