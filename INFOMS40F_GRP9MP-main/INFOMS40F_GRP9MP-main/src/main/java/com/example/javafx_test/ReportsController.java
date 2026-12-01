@@ -22,11 +22,10 @@ import java.util.Locale;
 
 public class ReportsController {
 
-    // ===== Schema names that were NOT visible in the code - change if yours differ =====
+   
     private static final String BUILD_TABLE     = "Champion_Item_Build";
     private static final String BUILD_COUNT_COL = "times_built";
-    // ===================================================================================
-
+    
     private static final String DB_URL  = "jdbc:mysql://localhost:3306/leaguechampreport";
     private static final String DB_USER = "root";
     private static final String DB_PASS = "root";
