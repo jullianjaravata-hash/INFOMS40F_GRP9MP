@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<StackPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="com.example.javafx_test.ChampionStatsController">
+    <children>
+        <VBox fx:id="statsMain" spacing="16.0" styleClass="page-container">
+            <children>
+                <VBox spacing="2.0">
+                    <Label styleClass="page-title" text="Champion Stats"/>
+                    <Label fx:id="recordCount" styleClass="page-subtitle" text="0 Records"/>
+                </VBox>
+
+                <HBox alignment="CENTER_LEFT" spacing="10.0">
+                    <children>
+                        <ComboBox fx:id="laneFilter" onAction="#filterStats" prefWidth="180.0" promptText="Filter by Lane"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Button onAction="#addStats" styleClass="btn-primary" text="+ Add Stats"/>
+                        <Button onAction="#updateStats" styleClass="btn-secondary" text="Update"/>
+                        <Button onAction="#deleteStats" styleClass="btn-danger" text="Delete"/>
+                    </children>
+                </HBox>
+
+                <TableView fx:id="statsTable" VBox.vgrow="ALWAYS">
+                    <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
+                    <columns>
+                        <TableColumn fx:id="colCode" prefWidth="70.0" text="Code"/>
+                        <TableColumn fx:id="colChampion" prefWidth="150.0" text="Champion"/>
+                        <TableColumn fx:id="colPatch" prefWidth="90.0" text="Patch"/>
+                        <TableColumn fx:id="colLane" prefWidth="100.0" text="Lane"/>
+                        <TableColumn fx:id="colGames" prefWidth="110.0" text="Games Played"/>
+                        <TableColumn fx:id="colWins" prefWidth="90.0" text="Wins"/>
+                        <TableColumn fx:id="colBans" prefWidth="90.0" text="Bans"/>
+                        <TableColumn fx:id="colWinRate" prefWidth="100.0" text="Win Rate"/>
+                    </columns>
+                </TableView>
+            </children>
+        </VBox>
+
+        <VBox fx:id="statsFormView" spacing="18.0" styleClass="page-container" visible="false">
+            <children>
+                <VBox spacing="2.0">
+                    <Label fx:id="formTitle" styleClass="page-title" text="Add Champion Stats"/>
+                    <Label styleClass="page-subtitle" text="1 stat record per champion, patch, and lane."/>
+                </VBox>
+
+                <VBox maxWidth="760.0" spacing="16.0" styleClass="card">
+                    <GridPane hgap="16.0" vgap="14.0">
+                        <columnConstraints>
+                            <ColumnConstraints percentWidth="50.0"/>
+                            <ColumnConstraints percentWidth="50.0"/>
+                        </columnConstraints>
+                        <rowConstraints>
+                            <RowConstraints/><RowConstraints/><RowConstraints/>
+                        </rowConstraints>
+                        <children>
+                            <VBox spacing="6.0" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                                <Label styleClass="field-label" text="Champion"/>
+                                <ComboBox fx:id="championBox" maxWidth="Infinity" promptText="Select champion"/>
+                            </VBox>
+                            <VBox spacing="6.0" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                                <Label styleClass="field-label" text="Patch Number"/>
+                                <ComboBox fx:id="patchBox" maxWidth="Infinity" promptText="Select patch"/>
+                            </VBox>
+                            <VBox spacing="6.0" GridPane.columnIndex="0" GridPane.rowIndex="1">
+                                <Label styleClass="field-label" text="Lane"/>
+                                <ComboBox fx:id="laneBox" maxWidth="Infinity" promptText="Select lane"/>
+                            </VBox>
+                            <VBox spacing="6.0" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                                <Label styleClass="field-label" text="Games Played"/>
+                                <TextField fx:id="gamesField" promptText="e.g. 530"/>
+                            </VBox>
+                            <VBox spacing="6.0" GridPane.columnIndex="0" GridPane.rowIndex="2">
+                                <Label styleClass="field-label" text="Wins"/>
+                                <TextField fx:id="winsField" promptText="e.g. 262"/>
+                            </VBox>
+                            <VBox spacing="6.0" GridPane.columnIndex="1" GridPane.rowIndex="2">
+                                <Label styleClass="field-label" text="Bans"/>
+                                <TextField fx:id="bansField" promptText="e.g. 640"/>
+                            </VBox>
+                        </children>
+                    </GridPane>
+
+                    <Label styleClass="muted-note" wrapText="true"
+                           text="Note: Enter a champion's total bans on one lane only."/>
+
+                    <HBox spacing="12.0">
+                        <Button onAction="#saveStats" styleClass="btn-primary" text="Save Stats"/>
+                        <Button onAction="#returnMainView" styleClass="btn-secondary" text="Cancel"/>
+                    </HBox>
+                </VBox>
+            </children>
+        </VBox>
+    </children>
+</StackPane>

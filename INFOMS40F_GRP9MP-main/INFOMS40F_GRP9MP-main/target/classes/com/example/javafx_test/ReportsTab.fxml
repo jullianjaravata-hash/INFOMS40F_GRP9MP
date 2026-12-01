@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.chart.BarChart?>
+<?import javafx.scene.chart.CategoryAxis?>
+<?import javafx.scene.chart.NumberAxis?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.Tab?>
+<?import javafx.scene.control.TabPane?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox spacing="16.0" styleClass="page-container" xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.javafx_test.ReportsController">
+    <children>
+        <VBox spacing="2.0">
+            <Label styleClass="page-title" text="Monthly Reports"/>
+            <Label styleClass="page-subtitle" text="Select a Year and Month to generate performance reports from patch data."/>
+        </VBox>
+
+        <TabPane fx:id="reportsTabPane" tabClosingPolicy="UNAVAILABLE" VBox.vgrow="ALWAYS">
+            <tabs>
+                <Tab text="Champion Tier">
+                    <content>
+                        <VBox spacing="14.0" style="-fx-padding: 16 0 0 0;">
+                            <HBox alignment="CENTER_LEFT" spacing="10.0">
+                                <ComboBox fx:id="tierYearBox" prefWidth="120.0" promptText="Year"/>
+                                <ComboBox fx:id="tierMonthBox" prefWidth="150.0" promptText="Month"/>
+                                <Button onAction="#generateTierReport" styleClass="btn-primary" text="Generate Report"/>
+                                <Label fx:id="tierStatusLabel" styleClass="muted-note"/>
+                            </HBox>
+                            <HBox spacing="16.0" VBox.vgrow="ALWAYS">
+                                <TableView fx:id="tierTable" HBox.hgrow="ALWAYS">
+                                    <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
+                                    <columns>
+                                        <TableColumn fx:id="tierChampCol" text="Champion"/>
+                                        <TableColumn fx:id="tierClassCol" text="Class"/>
+                                        <TableColumn fx:id="tierGamesCol" text="Games"/>
+                                        <TableColumn fx:id="tierWinCol" text="Win %"/>
+                                        <TableColumn fx:id="tierPickCol" text="Pick %"/>
+                                        <TableColumn fx:id="tierBanCol" text="Ban %"/>
+                                    </columns>
+                                </TableView>
+                                <VBox prefWidth="230.0" spacing="12.0">
+                                    <VBox spacing="4.0" styleClass="card">
+                                        <Label styleClass="kpi-label" text="Highest win rate"/>
+                                        <Label fx:id="highestWinLabel" styleClass="kpi-value" text="—"/>
+                                        <Label fx:id="highestWinChamp" styleClass="page-subtitle" text="No data"/>
+                                    </VBox>
+                                    <VBox spacing="4.0" styleClass="card">
+                                        <Label styleClass="kpi-label" text="Most picked"/>
+                                        <Label fx:id="mostPickedLabel" styleClass="kpi-value" text="—"/>
+                                        <Label fx:id="mostPickedChamp" styleClass="page-subtitle" text="No data"/>
+                                    </VBox>
+                                    <VBox spacing="4.0" styleClass="card">
+                                        <Label styleClass="kpi-label" text="Most banned"/>
+                                        <Label fx:id="mostBannedLabel" styleClass="kpi-value" text="—"/>
+                                        <Label fx:id="mostBannedChamp" styleClass="page-subtitle" text="No data"/>
+                                    </VBox>
+                                </VBox>
+                            </HBox>
+                        </VBox>
+                    </content>
+                </Tab>
+
+                <Tab text="Lane Distribution">
+                    <content>
+                        <VBox spacing="14.0" style="-fx-padding: 16 0 0 0;">
+                            <HBox alignment="CENTER_LEFT" spacing="10.0">
+                                <ComboBox fx:id="laneYearBox" prefWidth="120.0" promptText="Year"/>
+                                <ComboBox fx:id="laneMonthBox" prefWidth="150.0" promptText="Month"/>
+                                <Button onAction="#generateLaneReport" styleClass="btn-primary" text="Generate Report"/>
+                                <Label fx:id="laneStatusLabel" styleClass="muted-note"/>
+                            </HBox>
+                            <TableView fx:id="laneTable" VBox.vgrow="ALWAYS">
+                                <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
+                                <columns>
+                                    <TableColumn fx:id="laneChampCol" text="Champion"/>
+                                    <TableColumn fx:id="laneTopCol" text="Top"/>
+                                    <TableColumn fx:id="laneJungleCol" text="Jungle"/>
+                                    <TableColumn fx:id="laneMidCol" text="Mid"/>
+                                    <TableColumn fx:id="laneBotCol" text="Bot"/>
+                                    <TableColumn fx:id="laneSupCol" text="Support"/>
+                                    <TableColumn fx:id="laneTotalCol" text="Total Games"/>
+                                </columns>
+                            </TableView>
+                        </VBox>
+                    </content>
+                </Tab>
+
+                <Tab text="Item Build">
+                    <content>
+                        <VBox spacing="14.0" style="-fx-padding: 16 0 0 0;">
+                            <HBox alignment="CENTER_LEFT" spacing="10.0">
+                                <ComboBox fx:id="itemYearBox" prefWidth="120.0" promptText="Year"/>
+                                <ComboBox fx:id="itemMonthBox" prefWidth="150.0" promptText="Month"/>
+                                <ComboBox fx:id="itemChampBox" prefWidth="180.0" promptText="Select Champion"/>
+                                <Button onAction="#generateItemBuildReport" styleClass="btn-primary" text="Generate Report"/>
+                                <Label fx:id="itemStatusLabel" styleClass="muted-note"/>
+                            </HBox>
+                            <HBox spacing="16.0" VBox.vgrow="ALWAYS">
+                                <TableView fx:id="itemBuildTable" HBox.hgrow="ALWAYS">
+                                    <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
+                                    <columns>
+                                        <TableColumn fx:id="itemRankCol" prefWidth="45.0" text="#"/>
+                                        <TableColumn fx:id="itemNameCol" prefWidth="180.0" text="Item"/>
+                                        <TableColumn fx:id="itemBuiltCol" prefWidth="90.0" text="Built"/>
+                                        <TableColumn fx:id="itemPctCol" prefWidth="95.0" text="Build %"/>
+                                    </columns>
+                                </TableView>
+                                <VBox styleClass="card" HBox.hgrow="ALWAYS">
+                                    <Label styleClass="section-title" text="Build Rate (%)"/>
+                                    <BarChart fx:id="itemBuildChart" legendVisible="false" VBox.vgrow="ALWAYS">
+                                        <xAxis><NumberAxis autoRanging="false" lowerBound="0" tickUnit="20" upperBound="100"/></xAxis>
+                                        <yAxis><CategoryAxis/></yAxis>
+                                    </BarChart>
+                                </VBox>
+                            </HBox>
+                        </VBox>
+                    </content>
+                </Tab>
+
+                <Tab text="Patch Impact">
+                    <content>
+                        <VBox spacing="14.0" style="-fx-padding: 16 0 0 0;">
+                            <HBox alignment="CENTER_LEFT" spacing="10.0">
+                                <ComboBox fx:id="impactYearBox" prefWidth="120.0" promptText="Year"/>
+                                <ComboBox fx:id="impactMonthBox" prefWidth="150.0" promptText="Month"/>
+                                <Button onAction="#generatePatchImpactReport" styleClass="btn-primary" text="Generate Report"/>
+                                <Label fx:id="impactStatusLabel" styleClass="muted-note"/>
+                            </HBox>
+                            <ScrollPane fitToWidth="true" VBox.vgrow="ALWAYS">
+                                <content>
+                                    <VBox fx:id="impactRowsBox" spacing="10.0">
+                                        <HBox alignment="CENTER_LEFT" spacing="12.0" styleClass="card">
+                                            <Label styleClass="page-subtitle" text="Select a Year and Month and click Generate Report to view before/after win rate changes."/>
+                                        </HBox>
+                                    </VBox>
+                                </content>
+                            </ScrollPane>
+                        </VBox>
+                    </content>
+                </Tab>
+            </tabs>
+        </TabPane>
+    </children>
+</VBox>
