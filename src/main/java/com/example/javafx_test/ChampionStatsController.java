@@ -268,7 +268,6 @@ public class ChampionStatsController {
         int editCode = (editing == null) ? 0 : editing.getCode();
 
         try {
-            // one row per champion + patch + lane
             String check = "SELECT 1 FROM Champion_Patch_Stats "
                     + "WHERE champion_code = ? AND patch_number = ? AND lane = ? AND stat_code <> ?";
             try (PreparedStatement ps = conn.prepareStatement(check)) {
