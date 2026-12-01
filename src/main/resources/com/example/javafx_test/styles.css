@@ -246,3 +246,42 @@
     -fx-background-radius: 0 7 7 0;
 }
 .date-picker > .arrow-button > .arrow { -fx-background-color: #cbd5e1; }
+
+/* patches, DatePicker */
+.change-card {
+    -fx-background-color: #152038;
+    -fx-background-radius: 10;
+    -fx-border-color: #233252;
+    -fx-border-radius: 10;
+    -fx-border-width: 1;
+    -fx-padding: 12 16 12 16;
+    -fx-cursor: hand;
+}
+.change-card:hover { -fx-background-color: #1b2946; -fx-border-color: #3b82f6; }
+.change-card-selected {
+    -fx-background-color: #1d2e52;
+    -fx-border-color: #60a5fa;
+    -fx-border-width: 1.5;
+}
+
+.avatar-sm {
+    -fx-background-color: #1e2d4a;
+    -fx-background-radius: 18;
+    -fx-text-fill: #e0b354;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-min-width: 34;
+    -fx-min-height: 34;
+    -fx-alignment: center;
+}
+
+.date-picker-popup { -fx-background-color: #152038; -fx-border-color: #263654; }
+.date-picker-popup > .month-year-pane { -fx-background-color: #10192d; }
+.date-picker-popup > .month-year-pane .label { -fx-text-fill: #f1f5f9; -fx-font-weight: bold; }
+.date-picker-popup .day-cell { -fx-background-color: #152038; -fx-text-fill: #e2e8f0; }
+.date-picker-popup .day-cell:hover, .date-picker-popup .selected {
+    -fx-background-color: #2563eb; -fx-text-fill: #ffffff;
+}
+.date-picker-popup .day-name-cell, .date-picker-popup .week-number-cell {
+    -fx-background-color: #10192d; -fx-text-fill: #94a3b8;
+}

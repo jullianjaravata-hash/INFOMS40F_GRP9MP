@@ -38,7 +38,6 @@
                         </Button>
                         <Button disable="true" styleClass="btn-secondary" text="Update"/>
                         <Button disable="true" styleClass="btn-danger" text="Delete"/>
-                        <Button disable="true" styleClass="btn-secondary" text="View"/>
                     </children>
                 </HBox>
 
