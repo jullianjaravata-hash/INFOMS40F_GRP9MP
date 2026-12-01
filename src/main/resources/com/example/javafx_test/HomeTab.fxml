@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.VBox?>
+
+<ScrollPane fitToWidth="true" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.example.javafx_test.HomeController">
+    <content>
+        <VBox spacing="22.0" styleClass="page-container">
+            <children>
+                <VBox spacing="4.0">
+                    <Label styleClass="page-title" text="Welcome back"/>
+                    <Label styleClass="page-subtitle" text="Overview of champions, items, and patches"/>
+                </VBox>
+
+                <HBox spacing="16.0">
+                    <children>
+                        <HBox alignment="CENTER_LEFT" spacing="14.0" styleClass="card" HBox.hgrow="ALWAYS">
+                            <Label styleClass="icon-pill" text="C"/>
+                            <VBox spacing="2.0">
+                                <Label fx:id="championsCountLabel" styleClass="kpi-value" text="—"/>
+                                <Label styleClass="kpi-label" text="Champions"/>
+                            </VBox>
+                        </HBox>
+                        <HBox alignment="CENTER_LEFT" spacing="14.0" styleClass="card" HBox.hgrow="ALWAYS">
+                            <Label styleClass="icon-pill" text="A"/>
+                            <VBox spacing="2.0">
+                                <Label fx:id="abilitiesCountLabel" styleClass="kpi-value" text="—"/>
+                                <Label styleClass="kpi-label" text="Abilities"/>
+                            </VBox>
+                        </HBox>
+                        <HBox alignment="CENTER_LEFT" spacing="14.0" styleClass="card" HBox.hgrow="ALWAYS">
+                            <Label styleClass="icon-pill" text="I"/>
+                            <VBox spacing="2.0">
+                                <Label fx:id="itemsCountLabel" styleClass="kpi-value" text="—"/>
+                                <Label styleClass="kpi-label" text="Items"/>
+                            </VBox>
+                        </HBox>
+                        <HBox alignment="CENTER_LEFT" spacing="14.0" styleClass="card" HBox.hgrow="ALWAYS">
+                            <Label styleClass="icon-pill" text="P"/>
+                            <VBox spacing="2.0">
+                                <Label fx:id="patchesCountLabel" styleClass="kpi-value" text="—"/>
+                                <Label styleClass="kpi-label" text="Patches"/>
+                            </VBox>
+                        </HBox>
+                    </children>
+                </HBox>
+
+                <HBox spacing="22.0">
+                    <children>
+                        <VBox spacing="14.0" HBox.hgrow="ALWAYS">
+                            <Label styleClass="section-title" text="Generate a Report"/>
+                            <GridPane hgap="12.0" vgap="12.0">
+                                <columnConstraints>
+                                    <ColumnConstraints percentWidth="50.0"/>
+                                    <ColumnConstraints percentWidth="50.0"/>
+                                </columnConstraints>
+                                <rowConstraints>
+                                    <RowConstraints/>
+                                    <RowConstraints/>
+                                </rowConstraints>
+                                <children>
+                                    <Button maxWidth="Infinity" onAction="#openTierReport" styleClass="report-card-btn" text="Champion Tier" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+                                    <Button maxWidth="Infinity" onAction="#openLaneReport" styleClass="report-card-btn" text="Lane Distribution" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+                                    <Button maxWidth="Infinity" onAction="#openItemBuildReport" styleClass="report-card-btn" text="Item Build" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+                                    <Button maxWidth="Infinity" onAction="#openPatchImpactReport" styleClass="report-card-btn" text="Patch Impact" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+                                </children>
+                            </GridPane>
+                            <Label styleClass="muted-note" text="Each report asks for a Year and Month."/>
+                        </VBox>
+
+                        <VBox spacing="14.0" HBox.hgrow="ALWAYS">
+                            <Label styleClass="section-title" text="Recent Patch Changes"/>
+                            <VBox fx:id="recentChangesBox" spacing="10.0">
+                                <children>
+                                    <HBox alignment="CENTER_LEFT" spacing="12.0" styleClass="card">
+                                        <VBox spacing="3.0" HBox.hgrow="ALWAYS">
+                                            <Label styleClass="section-title" text="No patch changes loaded yet"/>
+                                            <Label styleClass="page-subtitle" text="Recent Buff, Nerf, and Adjustment will appear here."/>
+                                        </VBox>
+                                        <Region/>
+                                        <Label styleClass="badge-neutral" text="Pending DB"/>
+                                    </HBox>
+                                </children>
+                            </VBox>
+                        </VBox>
+                    </children>
+                </HBox>
+            </children>
+        </VBox>
+    </content>
+</ScrollPane>
